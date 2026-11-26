@@ -1,0 +1,69 @@
+Assignment 4 - Spring Annotations - Q2
+======================================
+
+QUESTION:
+@Qualifier: Create an interface Payment; classes CashPayment and UPIPayment; use @Qualifier to inject UPIPayment into PaymentService; display the selected payment method.
+
+SOLUTION:
+
+// ---------- Payment.java ----------
+package com.lab;
+public interface Payment { void pay(); }
+
+// ---------- CashPayment.java ----------
+package com.lab;
+import org.springframework.stereotype.Component;
+@Component("cashPayment")
+public class CashPayment implements Payment {
+    public void pay() { System.out.println("Payment method: Cash"); }
+}
+
+// ---------- UPIPayment.java ----------
+package com.lab;
+import org.springframework.stereotype.Component;
+@Component("upiPayment")
+public class UPIPayment implements Payment {
+    public void pay() { System.out.println("Payment method: UPI"); }
+}
+
+// ---------- PaymentService.java ----------
+package com.lab;
+import org.springframework.beans.factory.annotation.*;
+import org.springframework.stereotype.Service;
+@Service
+public class PaymentService {
+    @Autowired
+    @Qualifier("upiPayment")
+    private Payment payment;
+    public void process() { payment.pay(); }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <context:component-scan base-package="com.lab"/>
+</beans>
+
+// ---------- MainApp.java ----------
+package com.lab;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class MainApp {
+    public static void main(String[] args) {
+        ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        ctx.getBean(PaymentService.class).process();
+    }
+}

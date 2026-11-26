@@ -1,0 +1,62 @@
+Assignment 1 - Introduction to Spring Framework - Q3
+====================================================
+
+QUESTION:
+Configure two beans of the same class with different property values and print both from the same ApplicationContext.
+
+SOLUTION:
+
+// ---------- Student.java ----------
+package com.lab;
+public class Student {
+    private String name;
+    private int rollNo;
+    private Address address;
+    public void setName(String name) { this.name = name; }
+    public void setRollNo(int rollNo) { this.rollNo = rollNo; }
+    public void setAddress(Address address) { this.address = address; }
+    public void display() {
+        System.out.println("Name: " + name + ", Roll No: " + rollNo
+            + (address != null ? ", Address: " + address : ""));
+    }
+}
+// (Address.java is the same as in Q1 and is only needed if you keep the address field)
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <bean id="student1" class="com.lab.Student">
+        <property name="name" value="Aditi Sharma"/>
+        <property name="rollNo" value="21"/>
+    </bean>
+    <bean id="student2" class="com.lab.Student">
+        <property name="name" value="Rohan Patil"/>
+        <property name="rollNo" value="22"/>
+    </bean>
+</beans>
+
+// ---------- MainApp.java ----------
+package com.lab;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class MainApp {
+    public static void main(String[] args) {
+        ApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        ctx.getBean("student1", Student.class).display();
+        ctx.getBean("student2", Student.class).display();
+    }
+}

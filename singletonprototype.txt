@@ -1,0 +1,52 @@
+Assignment 2 - Spring Core Concepts - Q2
+========================================
+
+QUESTION:
+Configure a bean with scope='singleton' and one with scope='prototype' for the same class; write a Main class that proves the difference by comparing object references.
+
+SOLUTION:
+
+// ---------- Demo.java ----------
+package com.lab;
+public class Demo {
+    private String msg = "Hello";
+    public String getMsg() { return msg; }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <bean id="singletonDemo" class="com.lab.Demo" scope="singleton"/>
+    <bean id="prototypeDemo" class="com.lab.Demo" scope="prototype"/>
+</beans>
+
+// ---------- ScopeMain.java ----------
+package com.lab;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class ScopeMain {
+    public static void main(String[] args) {
+        ApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        Demo s1 = ctx.getBean("singletonDemo", Demo.class);
+        Demo s2 = ctx.getBean("singletonDemo", Demo.class);
+        Demo p1 = ctx.getBean("prototypeDemo", Demo.class);
+        Demo p2 = ctx.getBean("prototypeDemo", Demo.class);
+        System.out.println("Singleton same object? " + (s1 == s2));
+        System.out.println("Prototype same object? " + (p1 == p2));
+    }
+}
+// Output: Singleton same object? true / Prototype same object? false

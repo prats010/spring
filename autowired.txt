@@ -1,0 +1,56 @@
+Assignment 4 - Spring Annotations - Q1
+======================================
+
+QUESTION:
+@Autowired: Create a Student class using @Component; a StudentService class using @Service; use @Autowired to inject Student into StudentService; display student information.
+
+SOLUTION:
+
+// ---------- Student.java ----------
+package com.lab;
+import org.springframework.stereotype.Component;
+@Component
+public class Student {
+    public String getInfo() { return "Name: Aditi Sharma, Roll No: 21"; }
+}
+
+// ---------- StudentService.java ----------
+package com.lab;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+@Service
+public class StudentService {
+    @Autowired
+    private Student student;
+    public void showStudent() { System.out.println(student.getInfo()); }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <context:component-scan base-package="com.lab"/>
+</beans>
+
+// ---------- MainApp.java ----------
+package com.lab;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class MainApp {
+    public static void main(String[] args) {
+        ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        ctx.getBean(StudentService.class).showStudent();
+    }
+}

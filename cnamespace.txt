@@ -1,0 +1,55 @@
+Assignment 3 - Advanced Spring Core Features - Q1
+=================================================
+
+QUESTION:
+Modify the Student bean to include an Address object as a dependent bean using C-Namespace attributes.
+
+SOLUTION:
+
+// ---------- Address.java ----------
+package com.lab;
+public class Address {
+    private String city, pin;
+    public Address(String city, String pin) { this.city = city; this.pin = pin; }
+    public String toString() { return city + " - " + pin; }
+}
+
+// ---------- Student.java ----------
+package com.lab;
+public class Student {
+    private String name;
+    private Address address;
+    public Student(String name, Address address) { this.name = name; this.address = address; }
+    public void display() { System.out.println("Name: " + name + ", Address: " + address); }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <bean id="address" class="com.lab.Address" c:city="Pune" c:pin="411001"/>
+    <bean id="student" class="com.lab.Student" c:name="Rohan Patil" c:address-ref="address"/>
+</beans>
+
+// ---------- MainApp.java ----------
+package com.lab;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class MainApp {
+    public static void main(String[] args) {
+        ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        ctx.getBean("student", Student.class).display();
+    }
+}

@@ -1,0 +1,67 @@
+Assignment 2 - Spring Core Concepts - Q3
+========================================
+
+QUESTION:
+Demonstrate an inner bean where an Engine bean is defined only inside a Car bean's property and is not independently retrievable from the context.
+
+SOLUTION:
+
+// ---------- Engine.java ----------
+package com.lab;
+public class Engine {
+    private String type;
+    public void setType(String type) { this.type = type; }
+    public String getType() { return type; }
+}
+
+// ---------- Car.java ----------
+package com.lab;
+public class Car {
+    private String model;
+    private Engine engine;
+    public void setModel(String model) { this.model = model; }
+    public void setEngine(Engine engine) { this.engine = engine; }
+    public void display() { System.out.println("Car: " + model + ", Engine: " + engine.getType()); }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <bean id="car" class="com.lab.Car">
+        <property name="model" value="Swift"/>
+        <property name="engine">
+            <bean class="com.lab.Engine">
+                <property name="type" value="Petrol 1.2L"/>
+            </bean>
+        </property>
+    </bean>
+</beans>
+
+// ---------- InnerBeanMain.java ----------
+package com.lab;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class InnerBeanMain {
+    public static void main(String[] args) {
+        ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        ctx.getBean("car", Car.class).display();
+        try {
+            ctx.getBean(Engine.class);
+        } catch (Exception e) {
+            System.out.println("Engine is not retrievable independently");
+        }
+    }
+}

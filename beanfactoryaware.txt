@@ -1,0 +1,54 @@
+Assignment 3 - Advanced Spring Core Features - Q2
+=================================================
+
+QUESTION:
+Implement BeanFactoryAware in a class and print the total number of bean definitions registered in the factory.
+
+SOLUTION:
+
+// ---------- BeanCounter.java ----------
+package com.lab;
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.BeanFactoryAware;
+import org.springframework.beans.factory.ListableBeanFactory;
+public class BeanCounter implements BeanFactoryAware {
+    private BeanFactory beanFactory;
+    public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
+        this.beanFactory = beanFactory;
+    }
+    public void printCount() {
+        ListableBeanFactory lbf = (ListableBeanFactory) beanFactory;
+        System.out.println("Total bean definitions: " + lbf.getBeanDefinitionCount());
+    }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <bean id="beanCounter" class="com.lab.BeanCounter"/>
+</beans>
+
+// ---------- MainApp.java ----------
+package com.lab;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class MainApp {
+    public static void main(String[] args) {
+        ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        ctx.getBean("beanCounter", BeanCounter.class).printCount();
+    }
+}

@@ -1,0 +1,81 @@
+Assignment 5 - Spring AOP - Q1
+==============================
+
+QUESTION:
+Implement an Around advice that measures and logs the execution time of every method in the BankService class.
+
+SOLUTION:
+
+// ---------- applicationContext.xml  (common; dependencies: spring-context, spring-aspects, aspectjweaver) ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <context:component-scan base-package="com.lab"/>
+    <aop:aspectj-autoproxy/>
+</beans>
+
+// ---------- BankService.java  (common) ----------
+package com.lab;
+import org.springframework.stereotype.Component;
+@Component
+public class BankService {
+    private double balance = 1000;
+    public void deposit(double amount) {
+        balance += amount;
+        System.out.println("Deposited: " + amount);
+    }
+    public void withdraw(double amount) {
+        if (amount > balance) throw new IllegalArgumentException("Insufficient balance");
+        balance -= amount;
+        System.out.println("Withdrawn: " + amount);
+    }
+    public double getBalance() { return balance; }
+    public String getAccountInfo() { return "Savings Account"; }
+}
+
+// ---------- AopMain.java  (common) ----------
+package com.lab;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class AopMain {
+    public static void main(String[] args) {
+        ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        BankService bank = ctx.getBean(BankService.class);
+        bank.deposit(500);
+        try { bank.withdraw(5000); } catch (Exception e) { System.out.println("Caught: " + e.getMessage()); }
+        System.out.println(bank.getBalance());
+        System.out.println(bank.getAccountInfo());
+    }
+}
+
+// ---------- TimingAspect.java ----------
+package com.lab;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.*;
+import org.springframework.stereotype.Component;
+@Aspect
+@Component
+public class TimingAspect {
+    @Around("execution(* com.lab.BankService.*(..))")
+    public Object logTime(ProceedingJoinPoint pjp) throws Throwable {
+        long start = System.nanoTime();
+        try {
+            return pjp.proceed();
+        } finally {
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            System.out.println("TIME: " + pjp.getSignature().getName() + "() took " + ms + " ms");
+        }
+    }
+}

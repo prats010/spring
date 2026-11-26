@@ -1,0 +1,66 @@
+Assignment 2 - Spring Core Concepts - Q1
+========================================
+
+QUESTION:
+Create a Library bean containing a Set of book titles and a Map of author-to-book mappings, and inject both via XML.
+
+SOLUTION:
+
+// ---------- Library.java ----------
+package com.lab;
+import java.util.*;
+public class Library {
+    private Set<String> books;
+    private Map<String, String> authorBook;
+    public void setBooks(Set<String> books) { this.books = books; }
+    public void setAuthorBook(Map<String, String> authorBook) { this.authorBook = authorBook; }
+    public void display() {
+        System.out.println("Books: " + books);
+        System.out.println("Author-Book: " + authorBook);
+    }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <bean id="library" class="com.lab.Library">
+        <property name="books">
+            <set>
+                <value>Java Complete Reference</value>
+                <value>Spring in Action</value>
+                <value>Clean Code</value>
+            </set>
+        </property>
+        <property name="authorBook">
+            <map>
+                <entry key="Herbert Schildt" value="Java Complete Reference"/>
+                <entry key="Craig Walls" value="Spring in Action"/>
+                <entry key="Robert Martin" value="Clean Code"/>
+            </map>
+        </property>
+    </bean>
+</beans>
+
+// ---------- MainApp.java ----------
+package com.lab;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class MainApp {
+    public static void main(String[] args) {
+        ClassPathXmlApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        ctx.getBean("library", Library.class).display();
+    }
+}

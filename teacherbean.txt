@@ -1,0 +1,51 @@
+Assignment 1 - Introduction to Spring Framework - Q2
+====================================================
+
+QUESTION:
+Create a bean using XML configuration for a Teacher class and retrieve it from an ApplicationContext.
+
+SOLUTION:
+
+// ---------- Teacher.java ----------
+package com.lab;
+public class Teacher {
+    private String name, subject;
+    public void setName(String name) { this.name = name; }
+    public void setSubject(String subject) { this.subject = subject; }
+    public void display() { System.out.println("Teacher: " + name + ", Subject: " + subject); }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <bean id="teacher" class="com.lab.Teacher">
+        <property name="name" value="Prof. Kulkarni"/>
+        <property name="subject" value="Spring Framework"/>
+    </bean>
+</beans>
+
+// ---------- MainApp.java ----------
+package com.lab;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class MainApp {
+    public static void main(String[] args) {
+        ApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        Teacher t = ctx.getBean("teacher", Teacher.class);
+        t.display();
+    }
+}

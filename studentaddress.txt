@@ -1,0 +1,70 @@
+Assignment 1 - Introduction to Spring Framework - Q1
+====================================================
+
+QUESTION:
+Modify the Student bean to include an Address object as a dependent bean and inject it using setter injection.
+
+SOLUTION:
+
+// ---------- Address.java ----------
+package com.lab;
+public class Address {
+    private String city, pin;
+    public void setCity(String city) { this.city = city; }
+    public void setPin(String pin) { this.pin = pin; }
+    public String toString() { return city + " - " + pin; }
+}
+
+// ---------- Student.java ----------
+package com.lab;
+public class Student {
+    private String name;
+    private int rollNo;
+    private Address address;
+    public void setName(String name) { this.name = name; }
+    public void setRollNo(int rollNo) { this.rollNo = rollNo; }
+    public void setAddress(Address address) { this.address = address; }
+    public void display() {
+        System.out.println("Name: " + name + ", Roll No: " + rollNo
+            + (address != null ? ", Address: " + address : ""));
+    }
+}
+
+// ---------- applicationContext.xml ----------
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+    <bean id="address" class="com.lab.Address">
+        <property name="city" value="Pune"/>
+        <property name="pin" value="411001"/>
+    </bean>
+    <bean id="student" class="com.lab.Student">
+        <property name="name" value="Aditi Sharma"/>
+        <property name="rollNo" value="21"/>
+        <property name="address" ref="address"/>
+    </bean>
+</beans>
+
+// ---------- MainApp.java ----------
+package com.lab;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+public class MainApp {
+    public static void main(String[] args) {
+        ApplicationContext ctx = new ClassPathXmlApplicationContext("applicationContext.xml");
+        ((Student) ctx.getBean("student")).display();
+    }
+}
